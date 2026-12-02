@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SolPack Blinks — Solana Portfolio X-Ray, Theme Baskets &amp; Actions</title>
+  <meta name="description" content="Consumer Solana portfolio health X-ray, curated long-tail theme baskets, and spec-compliant Solana Actions (Blinks) powered by CoinGecko API and Solana RPC." />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Navigation -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <a href="/?tab=xray" class="brand" data-nav="xray">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <rect x="2" y="2" width="20" height="20" rx="6" fill="url(#spLogoGrad)" />
+              <path d="M7 9.5L12 6.5L17 9.5L12 12.5L7 9.5Z" fill="#070B14" />
+              <path d="M7 14L12 17L17 14" stroke="#070B14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              <defs>
+                <linearGradient id="spLogoGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#9945FF" />
+                  <stop offset="1" stop-color="#14F195" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong>SolPack</strong><span class="brand-pill">Blinks</span>
+          </span>
+        </a>
+
+        <nav class="nav-tabs" aria-label="Primary Views">
+          <button class="nav-tab active" data-tab="xray" type="button">Wallet X-Ray</button>
+          <button class="nav-tab" data-tab="baskets" type="button">Theme Baskets</button>
+          <button class="nav-tab" data-tab="blinks" type="button">Blink Studio</button>
+        </nav>
+      </div>
+
+      <div class="topbar-right">
+        <div class="sol-ticker" id="solTicker" title="Live SOL market data via CoinGecko API">
+          <span class="dot-live"></span>
+          <span class="ticker-sym">SOL</span>
+          <span class="ticker-price" id="solTickerPrice">$184.60</span>
+          <span class="ticker-delta pos" id="solTickerDelta">+3.42%</span>
+        </div>
+
+        <a
+          class="cg-badge"
+          href="https://www.coingecko.com/en/api"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Market prices, FDV, and 7d sparklines powered by CoinGecko API"
+        >
+          <span class="cg-dot" aria-hidden="true"></span>
+          <span>Powered by CoinGecko API</span>
+        </a>
+
+        <button class="btn btn-ghost" id="openKeyDrawerBtn" type="button">
+          <span id="keyStatusDot" class="key-dot"></span>
+          API Key
+        </button>
+
+        <button class="btn btn-primary" id="connectWalletBtn" type="button">
+          Connect Wallet
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Views -->
+    <main class="main-content">
+      <!-- VIEW 1: WALLET X-RAY -->
+      <section class="view-panel active" id="view-xray" aria-label="Solana Wallet X-Ray">
+        <div class="xray-toolbar card">
+          <div class="toolbar-title-group">
+            <h1>Solana Portfolio Health X-Ray</h1>
+            <p class="muted">
+              Inspect any Solana wallet via live RPC + CoinGecko pricing for diversification, long-tail volatility, and FDV/MCap unlock risk.
+            </p>
+          </div>
+          <form class="wallet-form" id="walletForm">
+            <input
+              id="walletInput"
+              type="text"
+              class="input-text"
+              placeholder="Paste Solana address (e.g. 9xQeWvG816...VFin) or pick a sample below"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button class="btn btn-accent" type="submit" id="scanWalletBtn">Scan Wallet</button>
+          </form>
+          <div class="sample-row">
+            <span class="sample-label">1-Click Samples:</span>
+            <button class="chip active" data-sample="sample-balanced" type="button">Balanced DeFi</button>
+            <button class="chip" data-sample="sample-longtail" type="button">Long-Tail Degen</button>
+            <button class="chip" data-sample="sample-maxi" type="button">Concentrated SOL</button>
+            <span class="source-pill" id="xraySourceBadge">Source: Sample + CoinGecko</span>
+          </div>
+        </div>
+
+        <!-- 4 KPI Summary Cards -->
+        <div class="kpi-grid">
+          <div class="card kpi-card">
+            <div class="kpi-label">Total Portfolio Value</div>
+            <div class="kpi-value" id="kpiTotalUsd">$0.00</div>
+            <div class="kpi-sub" id="kpiTotalSol">0.00 SOL equiv · 24h 0.00%</div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-label">Diversification Score</div>
+            <div class="kpi-value-row">
+              <span class="kpi-value" id="kpiDivScore">0</span>
+              <span class="kpi-unit">/ 100</span>
+              <span class="grade-pill" id="kpiHealthGrade">—</span>
+            </div>
+            <div class="kpi-sub" id="kpiDivSub">Effective holdings: —</div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-label">Long-Tail Volatility</div>
+            <div class="kpi-value-row">
+              <span class="kpi-value" id="kpiVolScore">0</span>
+              <span class="kpi-unit">/ 100</span>
+              <span class="tier-pill" id="kpiVolTier">—</span>
+            </div>
+            <div class="kpi-sub" id="kpiVolSub">Long-tail allocation: 0%</div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-label">FDV / MCap Dilution Risk</div>
+            <div class="kpi-value-row">
+              <span class="kpi-value" id="kpiFdvMultiple">1.00x</span>
+              <span class="tier-pill" id="kpiFdvTier">Low</span>
+            </div>
+            <div class="kpi-sub" id="kpiFdvSub">Weighted unlock overhang</div>
+          </div>
+        </div>
+
+        <!-- Visual Charts + Consumer Recommendations & Holdings -->
+        <div class="xray-grid">
+          <div class="card chart-card">
+            <div class="card-header">
+              <div>
+                <h2>Allocation &amp; Health Gauge</h2>
+                <p class="muted small" id="walletMetaLine">Balanced DeFi Power User</p>
+              </div>
+              <a class="inline-cg" href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">
+                Powered by CoinGecko API ↗
+              </a>
+            </div>
+
+            <div class="visual-pair">
+              <div class="donut-wrap" id="donutChartContainer"></div>
+              <div class="gauge-wrap" id="healthGaugeContainer"></div>
+            </div>
+
+            <div class="legend-grid" id="allocationLegend"></div>
+
+            <div class="mini-chart-strip">
+              <div class="mini-chart-meta">
+                <span class="mini-label">SOL 7-Day Trend (CoinGecko)</span>
+                <span class="mini-val" id="sol7dDelta">+8.75% (7d)</span>
+              </div>
+              <div id="solMiniSparkline"></div>
+            </div>
+          </div>
+
+          <div class="xray-right-col">
+            <div class="card recs-card">
+              <div class="card-header">
+                <h2>Plain-English Consumer Insights</h2>
+                <span class="muted small">Actionable next steps</span>
+              </div>
+              <div class="recs-list" id="recommendationsList"></div>
+            </div>
+
+            <div class="card holdings-card">
+              <div class="card-header">
+                <h2>SPL Token Holdings Breakdown</h2>
+                <span class="muted small" id="holdingsCountLabel">0 assets</span>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Asset</th>
+                      <th class="num">Price</th>
+                      <th class="num">24h</th>
+                      <th class="num">Value</th>
+                      <th class="num">FDV/MCap</th>
+                      <th>Signal</th>
+                    </tr>
+                  </thead>
+                  <tbody id="holdingsTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: CURATED THEME BASKETS -->
+      <section class="view-panel" id="view-baskets" aria-label="Curated Solana Theme Baskets">
+        <div class="section-header-bar">
+          <div>
+            <h1>Curated Solana Theme Baskets</h1>
+            <p class="muted">
+              One-click thematic allocations priced in real time via CoinGecko API with live 7-day weighted sparklines and interactive USDC/SOL budget splitting.
+            </p>
+          </div>
+          <a class="inline-cg" href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">
+            Live prices &amp; 7d sparklines · Powered by CoinGecko API ↗
+          </a>
+        </div>
+
+        <div class="baskets-grid" id="basketsCardsGrid"></div>
+
+        <div class="card simulator-card">
+          <div class="sim-top">
+            <div class="sim-controls">
+              <div class="sim-title-row">
+                <h2 id="simBasketTitle">Solana Core DeFi — Budget Splitter</h2>
+                <span class="tier-pill" id="simRiskBadge">Moderate</span>
+              </div>
+              <p class="muted small" id="simBasketDesc"></p>
+
+              <div class="budget-control-box">
+                <div class="budget-header">
+                  <label for="budgetSlider" class="budget-label">Allocation Budget</label>
+                  <div class="currency-toggle" role="group" aria-label="Budget Currency">
+                    <button class="curr-btn active" data-currency="USDC" type="button">USDC ($)</button>
+                    <button class="curr-btn" data-currency="SOL" type="button">SOL</button>
+                  </div>
+                </div>
+
+                <div class="budget-readout">
+                  <span class="budget-main" id="simBudgetPrimary">$500</span>
+                  <span class="budget-equiv" id="simBudgetEquiv">≈ 2.7086 SOL</span>
+                </div>
+
+                <input
+                  id="budgetSlider"
+                  type="range"
+                  min="50"
+                  max="5000"
+                  step="50"
+                  value="500"
+                  class="range-slider"
+                />
+
+                <div class="quick-amounts">
+                  <button class="chip" data-budget="100" type="button">$100</button>
+                  <button class="chip active" data-budget="500" type="button">$500</button>
+                  <button class="chip" data-budget="1000" type="button">$1,000</button>
+                  <button class="chip" data-budget="2500" type="button">$2,500</button>
+                  <button class="chip" data-budget="5000" type="button">$5,000</button>
+                </div>
+              </div>
+
+              <div class="sim-stats-strip">
+                <div class="stat-mini">
+                  <span>Weighted 7d Return</span>
+                  <strong id="simWeighted7d">+11.2%</strong>
+                </div>
+                <div class="stat-mini">
+                  <span>7d Hypothetical P&amp;L</span>
+                  <strong id="simProjectedDelta">+$56.00</strong>
+                </div>
+                <div class="stat-mini">
+                  <span>Weighted FDV/MCap</span>
+                  <strong id="simFdvMultiple">2.4x</strong>
+                </div>
+              </div>
+
+              <button class="btn btn-accent btn-full" id="openSelectedInBlinkBtn" type="button">
+                Preview &amp; Share as Solana Blink →
+              </button>
+            </div>
+
+            <div class="sim-breakdown">
+              <div class="card-header">
+                <h3>Token Allocation Breakdown</h3>
+                <span class="muted small" id="simRebalanceLabel">Rebalance: Monthly</span>
+              </div>
+
+              <div class="stacked-bar" id="simStackedBar"></div>
+
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Token</th>
+                      <th class="num">Weight</th>
+                      <th class="num">USD Split</th>
+                      <th class="num">Est. Qty</th>
+                      <th class="num">Price</th>
+                      <th class="num">FDV/MCap</th>
+                    </tr>
+                  </thead>
+                  <tbody id="simLegsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: SOLANA BLINK STUDIO -->
+      <section class="view-panel" id="view-blinks" aria-label="Solana Actions and Blink Studio">
+        <div class="section-header-bar">
+          <div>
+            <h1>Solana Actions &amp; Blink Studio</h1>
+            <p class="muted">
+              Spec-compliant <code>/actions.json</code> and <code>/api/actions/basket/:slug</code> endpoints returning live CoinGecko-priced Solana Action metadata, unsigned Solana wire transactions, and Solana Pay URIs.
+            </p>
+          </div>
+          <div class="blink-selector-row" id="blinkBasketPills"></div>
+        </div>
+
+        <div class="blinks-grid">
+          <!-- Left: Authentic Solana Blink Card Preview -->
+          <div class="card blink-preview-shell">
+            <div class="blink-preview-label">
+              <span>Live Blink Card Preview</span>
+              <span class="spec-badge">X-Action-Version: 2.1.3</span>
+            </div>
+
+            <article class="blink-card" id="blinkCard">
+              <div class="blink-media">
+                <img id="blinkCardIcon" src="/api/actions/icon/solana-core-defi.svg" alt="SolPack Blink Basket Cover" />
+              </div>
+              <div class="blink-body">
+                <div class="blink-domain-row">
+                  <span class="blink-verified">✓ solpack-blinks</span>
+                  <span class="blink-chain">solana:mainnet</span>
+                </div>
+                <h2 class="blink-title" id="blinkCardTitle">SolPack: Solana Core DeFi</h2>
+                <p class="blink-desc" id="blinkCardDesc"></p>
+
+                <div class="blink-preset-buttons" id="blinkPresetButtons"></div>
+
+                <div class="blink-custom-row">
+                  <input
+                    id="blinkCustomSolInput"
+                    type="number"
+                    min="0.05"
+                    max="50"
+                    step="0.05"
+                    value="1"
+                    class="input-text"
+                    aria-label="Custom SOL amount"
+                  />
+                  <button class="btn btn-accent" id="blinkExecuteCustomBtn" type="button">
+                    Build Blink Tx
+                  </button>
+                </div>
+
+                <div class="blink-status-banner" id="blinkExecutionBanner">
+                  Click any SOL button above to POST to <code>/api/actions/basket/:slug</code> and inspect the serialized Solana transaction &amp; Solana Pay URI.
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Right: Live Actions Spec Inspector -->
+          <div class="card blink-inspector">
+            <div class="card-header">
+              <div>
+                <h2>Solana Actions Spec Inspector</h2>
+                <p class="muted small">CORS <code>*</code> · Live endpoint responses</p>
+              </div>
+              <div class="copy-group">
+                <button class="btn btn-ghost btn-sm" id="copyActionUrlBtn" type="button">Copy Action URL</button>
+                <button class="btn btn-ghost btn-sm" id="copySolanaPayBtn" type="button">Copy Solana Pay URI</button>
+              </div>
+            </div>
+
+            <div class="endpoint-url-bar">
+              <span class="method-pill" id="inspectorMethodBadge">GET</span>
+              <code id="inspectorUrlText">/api/actions/basket/solana-core-defi</code>
+            </div>
+
+            <div class="inspector-tabs">
+              <button class="insp-tab active" data-insp="action-get" type="button">GET Action Metadata</button>
+              <button class="insp-tab" data-insp="actions-json" type="button">GET /actions.json</button>
+              <button class="insp-tab" data-insp="action-post" type="button">POST Transaction &amp; Pay URI</button>
+            </div>
+
+            <div class="pay-uri-box" id="solanaPayPreviewBox" hidden>
+              <div class="pay-uri-label">Generated Solana Pay URI</div>
+              <code id="solanaPayUriText"></code>
+            </div>
+
+            <pre class="json-viewer" id="inspectorJsonViewer">Loading Solana Action metadata...</pre>
+
+            <div class="cors-footer">
+              <span>Access-Control-Allow-Origin: *</span>
+              <span>·</span>
+              <span>SystemProgram.transfer + SPL Memo v2</span>
+              <span>·</span>
+              <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">Powered by CoinGecko API</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <span>SolPack Blinks · Superteam Long Tail Consumer Apps Track</span>
+      <span>
+        Live Solana ecosystem prices, FDV, and 7-day charts
+        <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">Powered by CoinGecko API</a>
+        · On-chain reads via Solana JSON-RPC
+      </span>
+    </footer>
+  </div>
+
+  <!-- In-Memory CoinGecko API Key Drawer -->
+  <div class="drawer-backdrop" id="keyDrawerBackdrop" hidden></div>
+  <aside class="drawer" id="keyDrawer" aria-label="CoinGecko API Key Settings" hidden>
+    <div class="drawer-header">
+      <div>
+        <h2>CoinGecko API Key</h2>
+        <p class="muted small">RAM-only testing — never persisted to disk, cookies, or localStorage.</p>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="closeKeyDrawerBtn" type="button">✕</button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="status-box" id="drawerStatusBox">
+        <div><strong>Active Tier:</strong> <span id="drawerTierText">public</span></div>
+        <div><strong>Last Data Source:</strong> <span id="drawerSourceText">snapshot</span></div>
+        <div><strong>Cache TTL:</strong> <span id="drawerTtlText">60s (inflight coalescing enabled)</span></div>
+      </div>
+
+      <form id="coingeckoKeyForm" class="key-form">
+        <label for="cgTierSelect">API Tier</label>
+        <select id="cgTierSelect" class="input-text">
+          <option value="auto">Auto-detect (Pro → Demo)</option>
+          <option value="demo">CoinGecko Demo API (x-cg-demo-api-key)</option>
+          <option value="pro">CoinGecko Pro / Analyst API (x-cg-pro-api-key)</option>
+        </select>
+
+        <label for="cgKeyInput">CoinGecko API Key (Optional)</label>
+        <input
+          id="cgKeyInput"
+          type="password"
+          class="input-text"
+          placeholder="CG-xxxxxxxxxxxxxxxxxxxxxxxx"
+          autocomplete="off"
+        />
+
+        <div class="drawer-actions">
+          <button class="btn btn-accent" type="submit" id="testCgKeyBtn">Verify &amp; Apply (RAM Only)</button>
+          <button class="btn btn-ghost" type="button" id="clearCgKeyBtn">Clear Key</button>
+        </div>
+      </form>
+
+      <div class="drawer-result" id="cgKeyResult" hidden></div>
+
+      <div class="privacy-note">
+        <strong>Security Guarantee:</strong> Keys submitted here are tested via <code>POST /api/test-coingecko-key</code> and stored exclusively in Node.js process memory. Restarting the server clears them completely.
+      </div>
+    </div>
+  </aside>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

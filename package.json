@@ -1,0 +1,25 @@
+{
+  "name": "solpack-blinks",
+  "version": "1.0.0",
+  "description": "Consumer Solana portfolio health X-ray, curated long-tail theme baskets, and spec-compliant Solana Actions (Blinks) powered by CoinGecko API + Solana RPC.",
+  "type": "module",
+  "main": "server.mjs",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "keywords": [
+    "solana",
+    "blinks",
+    "solana-actions",
+    "coingecko",
+    "portfolio",
+    "consumer-app",
+    "superteam"
+  ],
+  "license": "MIT"
+}
